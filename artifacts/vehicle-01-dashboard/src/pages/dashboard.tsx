@@ -20,6 +20,15 @@ const RED = '#ff6262';
 const VIOLET = '#9a9cff';
 
 type ChartPoint = { t: string; speed: number; steering: number; front: number; left: number; right: number; rpm: number; light: number; packets: number };
+type NearbyVehicle = {
+  id: string;
+  distance: number;
+  bearing: string;
+  speed: number;
+  status: 'CLEAR' | 'CAUTION' | 'HAZARD';
+  x: number;
+  y: number;
+};
 
 const seed: TelemetrySnapshot = {
   vehicleId: 'V01', speed: 12.8, direction: 'FORWARD', steeringAngle: 4.6, lane: 'CENTER', node: 'N-14', roadForm: 'STRAIGHT',
@@ -34,6 +43,12 @@ const seed: TelemetrySnapshot = {
   hall: { rpm: 610, pulses: 8426, distance: 1248.4 }, ldr: { raw: 684, percentage: 67 },
   system: { esp32: true, ultrasonic: true, ir: true, radioTx: true, radioRx: true, hall: true, ldr: true, buzzer: true, motorDriver: true },
 };
+
+const nearbySeed: NearbyVehicle[] = [
+  { id: 'V-03', distance: 18, bearing: 'REAR-LEFT', speed: 9, status: 'CLEAR', x: 29, y: 44 },
+  { id: 'V-07', distance: 42, bearing: 'CROSSROAD', speed: 14, status: 'CAUTION', x: 73, y: 35 },
+  { id: 'V-12', distance: 64, bearing: 'FRONT-RIGHT', speed: 11, status: 'CLEAR', x: 61, y: 20 },
+];
 
 const timeLabel = () => new Date().toLocaleTimeString([], { minute: '2-digit', second: '2-digit' });
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -59,6 +74,22 @@ function syntheticTick(previous: TelemetrySnapshot): TelemetrySnapshot {
     hall: { ...previous.hall, rpm, pulses: previous.hall.pulses + 18, distance: Number((previous.hall.distance + speed * .00035).toFixed(1)) },
     ldr: { raw: Math.round(684 + Math.sin(phase / 2) * 42), percentage: Math.round(67 + Math.sin(phase / 2) * 6) },
   };
+}
+
+function syntheticNearbyTick(previous: NearbyVehicle[]): NearbyVehicle[] {
+  const phase = Date.now() / 3600;
+  return previous.map((vehicle, index) => {
+    const drift = Math.sin(phase + index * 1.7);
+    const distance = clamp(vehicle.distance + drift * (index === 1 ? 1.2 : 0.7), 10, 96);
+    return {
+      ...vehicle,
+      distance: Math.round(distance),
+      speed: Math.max(0, Math.round(vehicle.speed + Math.cos(phase + index) * 0.5)),
+      status: distance < 24 ? 'HAZARD' : distance < 50 ? 'CAUTION' : 'CLEAR',
+      x: clamp(vehicle.x + drift * 0.5, 16, 84),
+      y: clamp(vehicle.y + Math.cos(phase + index) * 0.35, 12, 48),
+    };
+  });
 }
 
 function IconButton({ label, onClick, children, active = false }: { label: string; onClick: () => void; children: ReactNode; active?: boolean }) {
@@ -99,7 +130,7 @@ function UltrasonicChart({ data, onExport }: { data: ChartPoint[]; onExport: () 
   </div>;
 }
 
-function RoadScene({ telemetry, paused }: { telemetry: TelemetrySnapshot; paused: boolean }) {
+function RoadScene({ telemetry, nearbyVehicles, paused }: { telemetry: TelemetrySnapshot; nearbyVehicles: NearbyVehicle[]; paused: boolean }) {
   const offset = clamp(telemetry.steeringAngle * 1.2, -24, 24);
   const hazard = telemetry.ultrasonic.front < 80;
   return <div className="instrument-card relative min-h-[320px] overflow-hidden rounded-md">
@@ -109,13 +140,22 @@ function RoadScene({ telemetry, paused }: { telemetry: TelemetrySnapshot; paused
       <div className="absolute inset-x-0 bottom-0 h-[72%]" style={{ clipPath: 'polygon(47% 0, 53% 0, 57% 100%, 43% 100%)', background: 'repeating-linear-gradient(180deg, rgba(167,191,185,.55) 0 20px, transparent 20px 39px)' }} />
       <div className="absolute bottom-[9%] left-[17%] h-1 w-1 rounded-full bg-cyan-200 shadow-[0_0_18px_7px_rgba(82,216,229,.55)]" />
       <div className="absolute bottom-[12%] right-[14%] h-1 w-1 rounded-full bg-amber-300 shadow-[0_0_18px_7px_rgba(255,200,87,.45)]" />
+       {nearbyVehicles.map((vehicle) => {
+         const vehicleTone = vehicle.status === 'HAZARD' ? RED : vehicle.status === 'CAUTION' ? AMBER : CYAN;
+         return <div key={vehicle.id} className="absolute z-10 -translate-x-1/2 -translate-y-1/2 transition-all duration-700" style={{ left: `${vehicle.x}%`, top: `${vehicle.y}%` }}>
+           <div className="relative flex h-7 w-12 items-center justify-center rounded border bg-[#122638]/95" style={{ borderColor: `${vehicleTone}99`, boxShadow: `0 0 16px ${vehicleTone}30` }}>
+             <span className="h-2.5 w-5 rounded-sm border" style={{ background: `${vehicleTone}55`, borderColor: `${vehicleTone}cc` }} />
+             <span className="absolute -top-5 whitespace-nowrap rounded border border-slate-500/40 bg-[#102335]/90 px-1.5 py-0.5 font-mono text-[8px]" style={{ color: vehicleTone }}>{vehicle.id} · {vehicle.distance}m</span>
+           </div>
+         </div>;
+       })}
       <div className="absolute left-1/2 top-[46%] h-10 w-24 -translate-x-1/2" style={{ transform: `translateX(calc(-50% + ${offset}px))` }}>
         <div className="absolute inset-1 rounded-[3px] border border-cyan-200/70 bg-cyan-300/20 shadow-[0_0_25px_rgba(82,216,229,.2)]" />
         <div className="absolute left-1/2 top-0 h-2 w-8 -translate-x-1/2 rounded-b border border-cyan-200/60 bg-cyan-100/50" />
         <div className="absolute inset-x-3 bottom-0 h-1 border-x border-amber-200/60 bg-amber-300/45" />
       </div>
       <div className="absolute left-3 top-3 flex flex-col gap-1.5"><span className="rounded border border-cyan-400/30 bg-[#09111d]/80 px-2 py-1 font-mono text-[10px] text-cyan-200">LANE {telemetry.lane}</span><span className="rounded border border-slate-600/50 bg-[#09111d]/80 px-2 py-1 font-mono text-[10px] text-slate-300">CURVATURE {telemetry.roadForm}</span></div>
-      <div className={`absolute right-3 top-3 rounded border px-2 py-1 font-mono text-[10px] ${hazard ? 'border-red-400/40 bg-red-950/40 text-red-300' : 'border-emerald-400/30 bg-emerald-950/30 text-emerald-300'}`}>{hazard ? 'OBJECT / BRAKE' : 'PATH CLEAR'}</div>
+       <div className="absolute right-3 top-3 flex items-center gap-2 rounded border border-cyan-300/25 bg-[#102335]/90 px-2 py-1 font-mono text-[10px] text-cyan-200"><span>{nearbyVehicles.length} V2V TRACKS</span><span className="h-1 w-1 rounded-full bg-cyan-300" />{hazard ? <span className="text-red-300">OBJECT / BRAKE</span> : <span className="text-emerald-300">PATH CLEAR</span>}</div>
       <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between"><div><p className="label-caps">Next navigation node</p><p className="font-mono text-[16px] text-amber-300">{telemetry.node} <span className="text-[10px] text-slate-500">/ 42 m</span></p></div><div className="text-right"><p className="label-caps">Instruction</p><p className="font-mono text-[12px] text-amber-300">{Math.abs(telemetry.steeringAngle) > 8 ? telemetry.steeringAngle > 0 ? 'HOLD RIGHT' : 'HOLD LEFT' : 'TRACK CENTER'}</p></div></div>
       {paused && <div className="absolute inset-0 flex items-center justify-center bg-[#09111d]/60"><span className="rounded border border-amber-300/40 bg-[#172333] px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-amber-300">Scene paused</span></div>}
     </div>
@@ -126,6 +166,25 @@ function radarState(value: number) {
   if (value < 30) return { label: 'DANGER', color: RED };
   if (value <= 100) return { label: 'CAUTION', color: AMBER };
   return { label: 'SAFE', color: GREEN };
+}
+
+function SurroundingVehicles({ vehicles }: { vehicles: NearbyVehicle[] }) {
+  return <div className="instrument-card rounded-md">
+    <SectionHeader icon={<Wifi size={16} />} eyebrow="Surroundings / V2V + perception" title="Detected vehicles" action={<StatusPill label={`${vehicles.length} tracked`} tone="green" />} />
+    <div className="grid gap-2 p-3 sm:grid-cols-3">
+      {vehicles.map((vehicle) => {
+        const color = vehicle.status === 'HAZARD' ? RED : vehicle.status === 'CAUTION' ? AMBER : GREEN;
+        return <div key={vehicle.id} className="rounded border border-slate-600/50 bg-[#13283a]/70 p-3">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-[13px] text-slate-100">{vehicle.id}</span>
+            <span className="flex items-center gap-1.5 font-mono text-[9px]" style={{ color }}><span className={`status-dot ${vehicle.status === 'HAZARD' ? 'critical' : vehicle.status === 'CAUTION' ? 'warn' : 'live'}`} />{vehicle.status}</span>
+          </div>
+          <p className="mt-3 font-mono text-[23px]" style={{ color }}>{vehicle.distance}<span className="ml-1 text-[10px] text-slate-400">m away</span></p>
+          <div className="mt-2 flex items-center justify-between border-t border-slate-700/60 pt-2 text-[10px] text-slate-400"><span>{vehicle.bearing}</span><span className="font-mono text-slate-300">{vehicle.speed} km/h</span></div>
+        </div>;
+      })}
+    </div>
+  </div>;
 }
 
 function Radar({ telemetry }: { telemetry: TelemetrySnapshot }) {
@@ -156,6 +215,7 @@ function downloadCsv(title: string, data: ChartPoint[]) {
 export default function Dashboard() {
   const [mode, setMode] = useState<'DEMO' | 'LIVE'>('DEMO');
   const [telemetry, setTelemetry] = useState(seed);
+  const [nearbyVehicles, setNearbyVehicles] = useState(nearbySeed);
   const [paused, setPaused] = useState(false);
   const [dark, setDark] = useState(true);
   const [autoRefresh, setAutoRefresh] = useState(false);
@@ -175,7 +235,10 @@ export default function Dashboard() {
   useEffect(() => { if (mode === 'LIVE' && liveQuery.data) setTelemetry(liveQuery.data); }, [mode, liveQuery.data]);
   useEffect(() => {
     if (paused || mode !== 'DEMO') return;
-    const timer = window.setInterval(() => setTelemetry((current) => syntheticTick(current)), 1500);
+    const timer = window.setInterval(() => {
+      setTelemetry((current) => syntheticTick(current));
+      setNearbyVehicles((current) => syntheticNearbyTick(current));
+    }, 1500);
     return () => window.clearInterval(timer);
   }, [mode, paused]);
   useEffect(() => {
@@ -188,7 +251,7 @@ export default function Dashboard() {
 
   const loading = mode === 'LIVE' && (liveQuery.isLoading || liveQuery.isFetching) && !liveQuery.data;
   const toggleExpanded = (key: string) => setExpanded((current) => ({ ...current, [key]: !current[key] }));
-  const manualRefresh = () => { if (mode === 'LIVE') liveQuery.refetch(); else setTelemetry((current) => syntheticTick(current)); };
+   const manualRefresh = () => { if (mode === 'LIVE') liveQuery.refetch(); else { setTelemetry((current) => syntheticTick(current)); setNearbyVehicles((current) => syntheticNearbyTick(current)); } };
   const chartExport = (title: string) => downloadCsv(title, chartData);
   const systemEntries = useMemo(() => Object.entries(telemetry.system), [telemetry.system]);
   const onlineCount = systemEntries.filter(([, value]) => value).length;
@@ -212,7 +275,8 @@ export default function Dashboard() {
           <div className="instrument-card rounded-md p-4"><Metric label="Next node" value={telemetry.node} accent={AMBER} sub="42 m ahead" /></div>
           <div className="instrument-card rounded-md p-4"><Metric label="System health" value={`${onlineCount}/${systemEntries.length}`} unit="online" accent={onlineCount === systemEntries.length ? GREEN : AMBER} sub="subsystems" /></div>
         </section>
-        <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(340px,.8fr)]"><RoadScene telemetry={telemetry} paused={paused} /><Radar telemetry={telemetry} /></section>
+         <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(340px,.8fr)]"><RoadScene telemetry={telemetry} nearbyVehicles={nearbyVehicles} paused={paused} /><Radar telemetry={telemetry} /></section>
+         <SurroundingVehicles vehicles={nearbyVehicles} />
         <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <div className="instrument-card rounded-md"><SectionHeader icon={<GitBranch size={16} />} eyebrow="Guidance / vehicle pose" title="Steering & navigation" action={<button data-testid="button-expand-steering" onClick={() => toggleExpanded('steering')} className="text-slate-500 hover:text-cyan-300">{expanded.steering ? <ChevronDown size={15} /> : <ChevronRight size={15} />}</button>} /><div className="p-4"><div className="flex items-center justify-between"><div className="relative h-28 w-28 rounded-full border border-slate-600/70 bg-slate-950/50"><div className="absolute inset-3 rounded-full border border-dashed border-slate-600" /><div className="absolute left-1/2 top-1/2 h-1 w-10 origin-left rounded bg-amber-300" style={{ transform: `rotate(${telemetry.steeringAngle - 90}deg)` }} /><div className="absolute left-1/2 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-300 shadow-[0_0_12px_rgba(255,200,87,.5)]" /></div><div className="space-y-3"><Metric label="Steering angle" value={telemetry.steeringAngle.toFixed(1)} unit="°" accent={AMBER} /><Metric label="Road form" value={telemetry.roadForm} accent={AMBER} /></div></div>{expanded.steering && <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-700/50 pt-3"><Metric label="Heading" value="084.2" unit="°" /><Metric label="Cross-track" value="0.08" unit="m" accent={GREEN} /></div>}</div></div>
           <div className="instrument-card rounded-md"><SectionHeader icon={<Radio size={16} />} eyebrow="433 MHz / mesh link" title="V2V communication" action={<StatusPill label={enabled.radio && telemetry.radio.connected ? 'online' : 'offline'} tone={enabled.radio && telemetry.radio.connected ? 'green' : 'slate'} />} /><div className="grid grid-cols-2 gap-4 p-4"><Metric label="RX packets" value={enabled.radio ? telemetry.radio.rxPackets.toLocaleString() : '—'} accent={GREEN} /><Metric label="TX packets" value={enabled.radio ? telemetry.radio.txPackets.toLocaleString() : '—'} accent={CYAN} /><Metric label="Packet loss" value={enabled.radio ? telemetry.radio.packetLoss.toFixed(1) : '—'} unit="%" accent={telemetry.radio.packetLoss > 2 ? AMBER : GREEN} /><Metric label="Latency" value={enabled.radio ? telemetry.radio.latency : '—'} unit="ms" accent={CYAN} /></div><div className="border-t border-slate-700/50 px-4 py-3"><p className="label-caps mb-2">Nearby vehicles</p><div className="space-y-2"><div className="flex items-center justify-between text-[11px]"><span className="flex items-center gap-2 text-slate-300"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />V-03 / rear-left</span><span className="font-mono text-slate-500">18 m · 9 km/h</span></div><div className="flex items-center justify-between text-[11px]"><span className="flex items-center gap-2 text-slate-300"><span className="h-1.5 w-1.5 rounded-full bg-amber-300" />V-07 / crossroad</span><span className="font-mono text-amber-300">42 m · caution</span></div></div></div></div>
