@@ -1,6 +1,6 @@
-# [Project name]
+# Vehicle 01 Telemetry Dashboard
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A real-time automotive operations console for demonstrating Vehicle 01 movement, sensors, drive systems, and V2X telemetry.
 
 ## Run & Operate
 
@@ -22,15 +22,21 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/vehicle-01-dashboard/src/pages/dashboard.tsx` — dashboard composition, demo simulator, LIVE snapshot integration, and chart history.
+- `artifacts/vehicle-01-dashboard/src/index.css` — dark automotive command-center theme and telemetry motion.
+- `lib/api-spec/openapi.yaml` — source of truth for the normalized `TelemetrySnapshot` contract.
+- `artifacts/api-server/src/routes/telemetry.ts` — development snapshot endpoint used by LIVE mode.
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- DEMO mode is the default so the engineering dashboard is useful without hardware.
+- LIVE mode consumes the generated `TelemetrySnapshot` client hook and keeps the adapter seam open for future WebSocket/MQTT transport.
+- The API snapshot route validates its payload with generated Zod schemas.
+- Chart history is client-side and bounded to a rolling 60-second window to keep the demo responsive.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+The dashboard gives operators an at-a-glance view of Vehicle 01 state, speed, lane and road geometry, steering, obstacle distances, V2V communication, motor/wheel telemetry, ambient light, system health, event history, and live charts. DEMO mode generates realistic moving telemetry; LIVE mode is ready for the normalized API payload.
 
 ## User preferences
 
@@ -38,7 +44,8 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Auto-refresh intentionally starts off and never offers intervals shorter than five minutes.
+- Use `pnpm --filter @workspace/api-spec run codegen` after changing the OpenAPI telemetry contract.
 
 ## Pointers
 

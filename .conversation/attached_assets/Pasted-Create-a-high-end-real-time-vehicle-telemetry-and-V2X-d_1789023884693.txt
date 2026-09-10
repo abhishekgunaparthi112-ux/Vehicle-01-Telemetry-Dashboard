@@ -1,0 +1,678 @@
+Create a high-end real-time vehicle telemetry and V2X dashboard for an autonomous/smart road vehicle prototype called “VEHICLE 01”.
+
+Use the attached dashboard screenshot as visual inspiration, but significantly improve the information hierarchy, readability, data visualization, and overall UX. Do not simply reproduce the screenshot.
+
+DESIGN STYLE
+- Futuristic automotive command-center interface
+- Dark navy/black background
+- Premium industrial/ADAS aesthetic
+- Subtle cyan/teal primary accents
+- Amber/yellow for warnings, turns, navigation instructions and attention states
+- Red only for critical hazards
+- Green for healthy/online/confirmed states
+- Use glowing accents sparingly
+- Thin technical borders
+- Rounded but mostly rectangular cards
+- Clean monospace/technical typography for telemetry values
+- Modern sans-serif typography for labels
+- High contrast and excellent readability
+- Professional enough for a university engineering project demonstration
+- Avoid excessive neon, excessive gradients, or gaming-style clutter
+
+MAIN PURPOSE
+
+The dashboard must provide a complete live view of Vehicle 01, including:
+1. Vehicle movement
+2. Road geometry
+3. Steering/navigation
+4. Ultrasonic obstacle detection
+5. Lane/IR detection
+6. V2V/V2X communication
+7. Motor status
+8. Wheel/Hall sensor data
+9. Light/LDR data
+10. System health
+11. Alerts and warnings
+12. Node/road-marker information
+
+LAYOUT
+
+Use a responsive desktop dashboard with approximately 3 major regions:
+
+LEFT:
+Vehicle and sensor telemetry
+
+CENTER:
+Large real-time road/vehicle visualization
+
+RIGHT:
+V2X communication, alerts, navigation and system health
+
+TOP:
+Global status/navigation bar
+
+BOTTOM:
+Detailed telemetry charts and event timeline
+
+--------------------------------------------------
+TOP STATUS BAR
+--------------------------------------------------
+
+Show:
+
+VEHICLE 01
+ONLINE
+Connection quality
+System health: 98%
+Current speed: 0 km/h
+Direction: FORWARD
+Current node: N03
+Current lane: CENTER
+Road condition/form: RIGHT CURVE
+
+Also show:
+- GPS/location status if available
+- V2X connection status
+- Sensor status
+- Motor status
+- Battery/power status if available
+- Current time
+
+Use small status indicators with clear ONLINE/OFFLINE states.
+
+--------------------------------------------------
+CENTER — LARGE 3D/2.5D ROAD VIEW
+--------------------------------------------------
+
+Create a large interactive road visualization.
+
+Show:
+
+- Vehicle 01 as the main vehicle icon
+- Current lane
+- Left lane
+- Right lane
+- Road boundaries
+- Lane markings
+- Upcoming road node/marker
+- Curve geometry
+- Road width
+- Distance to next node
+- Direction of upcoming curve
+- Other detected vehicles
+- Obstacles detected by ultrasonic sensors
+- V2V vehicles/messages
+- Safe/unsafe zones
+
+The vehicle should be positioned dynamically according to telemetry.
+
+Example:
+
+CURRENT NODE
+N03
+
+UPCOMING
+RIGHT CURVE
+
+CURVE ANGLE
+42°
+
+DISTANCE
+40 m
+
+ROAD WIDTH
+18 m
+
+CENTER LANE
+
+Use perspective/3D road rendering rather than a flat diagram.
+
+Show a visual trajectory/path from the vehicle toward the upcoming road section.
+
+When the vehicle turns:
+- Animate the path
+- Rotate the vehicle
+- Update steering angle
+- Update road curvature
+
+--------------------------------------------------
+STEERING / NAVIGATION CARD
+--------------------------------------------------
+
+Create a prominent card showing:
+
+STEERING
+
+42° RIGHT
+
+with a large steering-wheel visualization.
+
+Also show:
+
+Direction:
+FORWARD
+
+Target:
+RIGHT CURVE
+
+Node:
+N03
+
+Distance:
+40 m
+
+Recommended action:
+TURN RIGHT
+
+Use an animated steering indicator.
+
+--------------------------------------------------
+ULTRASONIC SENSOR PANEL
+--------------------------------------------------
+
+Create a highly visual 3-sensor radar panel.
+
+Sensors:
+
+FRONT
+42 cm
+
+LEFT
+75 cm
+
+RIGHT
+31 cm
+
+Represent each sensor as a directional cone/radar beam.
+
+Use distance-dependent status:
+
+SAFE
+> 100 cm
+
+CAUTION
+30–100 cm
+
+DANGER
+< 30 cm
+
+Animate the radar sweep subtly.
+
+Show actual numeric distance and status.
+
+Example:
+
+FRONT
+42 cm
+CAUTION
+
+LEFT
+75 cm
+SAFE
+
+RIGHT
+25 cm
+DANGER
+
+The visualization should clearly communicate spatial position rather than only showing numbers.
+
+--------------------------------------------------
+LANE / IR SENSOR PANEL
+--------------------------------------------------
+
+Create a dedicated Lane Detection card.
+
+Show:
+
+IR SENSOR
+ACTIVE
+
+Lane state:
+CENTER
+
+Surface:
+ROAD / LINE DETECTED
+
+Signal:
+HIGH or LOW
+
+Create a small real-time signal waveform:
+
+HIGH ────────┐
+             │
+LOW          └────────
+
+Also show:
+
+Left boundary
+Center alignment
+Right boundary
+
+Represent the vehicle relative to the detected lane.
+
+--------------------------------------------------
+V2V / 433 MHz COMMUNICATION PANEL
+--------------------------------------------------
+
+Create a V2V communication visualization.
+
+Show:
+
+433 MHz LINK
+CONNECTED
+
+TX:
+ACTIVE
+
+RX:
+ACTIVE
+
+Signal strength:
+-XX dBm or simulated percentage if RSSI is unavailable
+
+Packets TX:
+1248
+
+Packets RX:
+1197
+
+Packet loss:
+4.1%
+
+Latency:
+32 ms
+
+Last received vehicle:
+VEHICLE 02
+
+Last message:
+“SLOW DOWN — OBSTACLE AHEAD”
+
+Show a visual communication link between Vehicle 01 and nearby vehicles.
+
+Nearby vehicles should appear around the main vehicle.
+
+Each vehicle should show:
+- Vehicle ID
+- Distance
+- Relative direction
+- Speed
+- Communication status
+
+--------------------------------------------------
+MOTOR / DRIVE SYSTEM PANEL
+--------------------------------------------------
+
+Create a motor telemetry section.
+
+Show:
+
+MOTOR SYSTEM
+ONLINE
+
+Motor A
+RPM
+Current
+PWM
+Direction
+
+Motor B
+RPM
+Current
+PWM
+Direction
+
+Motor C
+RPM
+Current
+PWM
+Direction
+
+Motor D
+RPM
+Current
+PWM
+Direction
+
+Include four compact motor visualization cards.
+
+Show animated wheel rotation when the motors are moving.
+
+Display:
+
+Forward
+Reverse
+Left
+Right
+Stop
+
+as the current drive state.
+
+--------------------------------------------------
+HALL / WHEEL SPEED PANEL
+--------------------------------------------------
+
+Create a wheel telemetry visualization.
+
+Show:
+
+Wheel RPM
+Wheel speed
+Pulse count
+Distance traveled
+
+Example:
+
+RPM
+186
+
+SPEED
+4.8 km/h
+
+PULSES
+1,284
+
+DISTANCE
+42.6 m
+
+Show a real-time line graph of wheel RPM.
+
+Also show individual wheel status if data is available.
+
+--------------------------------------------------
+LDR / ENVIRONMENT PANEL
+--------------------------------------------------
+
+Create an environmental/light sensor card.
+
+Show:
+
+LDR VALUE
+2840
+
+LIGHT LEVEL
+72%
+
+Environment:
+BRIGHT / NORMAL / DARK
+
+Use a circular or horizontal light-level gauge.
+
+Show a small historical graph of light intensity.
+
+--------------------------------------------------
+SYSTEM HEALTH PANEL
+--------------------------------------------------
+
+Create a compact engineering health dashboard.
+
+Show:
+
+ESP32
+ONLINE
+
+TB6612
+ONLINE
+
+ULTRASONIC
+3/3 ONLINE
+
+IR
+ONLINE
+
+433 TX
+ONLINE
+
+433 RX
+ONLINE
+
+HALL
+ONLINE
+
+LDR
+ONLINE
+
+BUZZER
+ONLINE
+
+System health:
+98%
+
+Use green check indicators for healthy modules.
+
+If a sensor fails, clearly switch it to amber/red and show the fault.
+
+--------------------------------------------------
+ALERT / EVENT PANEL
+--------------------------------------------------
+
+Create a live event feed.
+
+Example:
+
+12:10:32
+INFO
+N03 marker detected
+
+12:10:34
+WARNING
+Right-side object detected at 25 cm
+
+12:10:35
+V2V
+Vehicle 02 broadcast received
+
+12:10:37
+NAVIGATION
+Right curve approaching
+
+12:10:40
+MOTOR
+Speed increased to 5 km/h
+
+Each event should have:
+- timestamp
+- severity
+- source
+- message
+
+Use INFO / WARNING / CRITICAL / V2V / SENSOR categories.
+
+--------------------------------------------------
+REAL-TIME CHARTS
+--------------------------------------------------
+
+At the bottom, provide expandable real-time charts for:
+
+1. Vehicle speed vs time
+2. Steering angle vs time
+3. Front ultrasonic distance vs time
+4. Left ultrasonic distance vs time
+5. Right ultrasonic distance vs time
+6. Wheel RPM vs time
+7. LDR/light intensity vs time
+8. V2V packet activity
+
+Charts should update dynamically.
+
+Allow the user to:
+- change time range
+- pause/resume
+- zoom
+- hover for exact values
+
+--------------------------------------------------
+VEHICLE STATE
+--------------------------------------------------
+
+Create a large state indicator with states:
+
+HOLD POSITION
+MOVING
+ACCELERATING
+BRAKING
+TURNING LEFT
+TURNING RIGHT
+OBSTACLE DETECTED
+EMERGENCY STOP
+COMMUNICATION LOST
+
+The state should automatically change based on incoming telemetry.
+
+--------------------------------------------------
+DATA ARCHITECTURE
+--------------------------------------------------
+
+Design the UI so that all values can eventually come from the ESP32.
+
+Use a clean telemetry data model such as:
+
+{
+  vehicleId: "V01",
+  speed: 4.8,
+  direction: "FORWARD",
+  steeringAngle: 42,
+  lane: "CENTER",
+  node: "N03",
+  roadForm: "RIGHT_CURVE",
+
+  ultrasonic: {
+    front: 42,
+    left: 75,
+    right: 31
+  },
+
+  ir: {
+    value: 1,
+    laneDetected: true
+  },
+
+  radio: {
+    txPackets: 1248,
+    rxPackets: 1197,
+    packetLoss: 4.1,
+    latency: 32,
+    connected: true
+  },
+
+  motors: {
+    motorA: {},
+    motorB: {},
+    motorC: {},
+    motorD: {}
+  },
+
+  hall: {
+    rpm: 186,
+    pulses: 1284,
+    distance: 42.6
+  },
+
+  ldr: {
+    raw: 2840,
+    percentage: 72
+  },
+
+  system: {
+    esp32: true,
+    ultrasonic: true,
+    ir: true,
+    radioTx: true,
+    radioRx: true,
+    hall: true,
+    ldr: true,
+    buzzer: true,
+    motorDriver: true
+  }
+}
+
+--------------------------------------------------
+INTERACTION
+--------------------------------------------------
+
+The dashboard must feel live.
+
+Implement:
+- animated sensor values
+- smooth gauge transitions
+- animated vehicle movement
+- radar sweep
+- V2V communication animations
+- blinking warning indicators only for actual critical alerts
+- real-time chart updates
+- hover tooltips
+- expandable telemetry cards
+- sensor enable/disable indicators
+- event history
+- simulation mode
+
+Include a DEMO / LIVE toggle.
+
+DEMO MODE:
+Generate realistic simulated telemetry so the dashboard can be demonstrated without hardware.
+
+LIVE MODE:
+Prepare the frontend to receive real telemetry through WebSocket / REST / MQTT.
+
+--------------------------------------------------
+IMPORTANT VISUAL HIERARCHY
+--------------------------------------------------
+
+The most important information should immediately stand out:
+
+1. Vehicle state
+2. Speed
+3. Current road/lane
+4. Steering instruction
+5. Front obstacle distance
+6. Upcoming road node/curve
+7. V2V warnings
+8. Sensor health
+
+Do not make every card equally bright.
+
+Use visual priority:
+
+CRITICAL → red
+WARNING → amber
+ACTIVE/CONNECTED → cyan/green
+NORMAL → muted blue/gray
+
+--------------------------------------------------
+TECHNICAL REQUIREMENTS
+--------------------------------------------------
+
+Build this as a polished responsive web dashboard.
+
+Preferred stack:
+- React
+- TypeScript
+- Tailwind CSS
+- Recharts or another modern chart library
+- Lucide icons
+- HTML/CSS/SVG/Canvas for the road visualization
+
+Use reusable components.
+
+Suggested components:
+
+Dashboard
+TopStatusBar
+VehicleState
+RoadVisualization
+SteeringCard
+UltrasonicRadar
+LaneDetection
+V2VPanel
+MotorTelemetry
+HallTelemetry
+LDRTelemetry
+SystemHealth
+AlertFeed
+RealtimeCharts
+
+Make the interface functional rather than a static mockup.
+
+Use realistic demo data and make every visualization update continuously.
+
+The final result should look like a professional automotive telemetry / V2X command center rather than a generic admin dashboard.

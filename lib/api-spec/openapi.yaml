@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: telemetry
+    description: Vehicle telemetry operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,19 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /telemetry/snapshot:
+    get:
+      operationId: getTelemetrySnapshot
+      tags: [telemetry]
+      summary: Get a Vehicle 01 telemetry snapshot
+      description: Returns the latest normalized telemetry payload for the prototype vehicle.
+      responses:
+        "200":
+          description: Current telemetry snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TelemetrySnapshot"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +48,134 @@ components:
           type: string
       required:
         - status
+    UltrasonicTelemetry:
+      type: object
+      properties:
+        front:
+          type: number
+        left:
+          type: number
+        right:
+          type: number
+      required: [front, left, right]
+    IrTelemetry:
+      type: object
+      properties:
+        value:
+          type: integer
+        laneDetected:
+          type: boolean
+      required: [value, laneDetected]
+    RadioTelemetry:
+      type: object
+      properties:
+        txPackets:
+          type: integer
+        rxPackets:
+          type: integer
+        packetLoss:
+          type: number
+        latency:
+          type: integer
+        connected:
+          type: boolean
+        signal:
+          type: integer
+      required: [txPackets, rxPackets, packetLoss, latency, connected, signal]
+    MotorTelemetry:
+      type: object
+      properties:
+        rpm:
+          type: integer
+        current:
+          type: number
+        pwm:
+          type: integer
+        direction:
+          type: string
+      required: [rpm, current, pwm, direction]
+    MotorsTelemetry:
+      type: object
+      properties:
+        motorA:
+          $ref: "#/components/schemas/MotorTelemetry"
+        motorB:
+          $ref: "#/components/schemas/MotorTelemetry"
+        motorC:
+          $ref: "#/components/schemas/MotorTelemetry"
+        motorD:
+          $ref: "#/components/schemas/MotorTelemetry"
+      required: [motorA, motorB, motorC, motorD]
+    HallTelemetry:
+      type: object
+      properties:
+        rpm:
+          type: integer
+        pulses:
+          type: integer
+        distance:
+          type: number
+      required: [rpm, pulses, distance]
+    LdrTelemetry:
+      type: object
+      properties:
+        raw:
+          type: integer
+        percentage:
+          type: integer
+      required: [raw, percentage]
+    SystemTelemetry:
+      type: object
+      properties:
+        esp32:
+          type: boolean
+        ultrasonic:
+          type: boolean
+        ir:
+          type: boolean
+        radioTx:
+          type: boolean
+        radioRx:
+          type: boolean
+        hall:
+          type: boolean
+        ldr:
+          type: boolean
+        buzzer:
+          type: boolean
+        motorDriver:
+          type: boolean
+      required: [esp32, ultrasonic, ir, radioTx, radioRx, hall, ldr, buzzer, motorDriver]
+    TelemetrySnapshot:
+      type: object
+      properties:
+        vehicleId:
+          type: string
+        speed:
+          type: number
+        direction:
+          type: string
+        steeringAngle:
+          type: number
+        lane:
+          type: string
+        node:
+          type: string
+        roadForm:
+          type: string
+        ultrasonic:
+          $ref: "#/components/schemas/UltrasonicTelemetry"
+        ir:
+          $ref: "#/components/schemas/IrTelemetry"
+        radio:
+          $ref: "#/components/schemas/RadioTelemetry"
+        motors:
+          $ref: "#/components/schemas/MotorsTelemetry"
+        hall:
+          $ref: "#/components/schemas/HallTelemetry"
+        ldr:
+          $ref: "#/components/schemas/LdrTelemetry"
+        system:
+          $ref: "#/components/schemas/SystemTelemetry"
+      required: [vehicleId, speed, direction, steeringAngle, lane, node, roadForm, ultrasonic, ir, radio, motors, hall, ldr, system]
 

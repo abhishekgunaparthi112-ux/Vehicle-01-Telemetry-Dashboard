@@ -1,0 +1,28 @@
+kind = "data-app"
+previewPath = "/"
+title = "Vehicle 01 Telemetry Dashboard"
+description = "A real-time automotive telemetry and V2X command center for Vehicle 01, with simulated ESP32 sensor data, road visualization, vehicle state, alerts, system health, and interactive live charts."
+version = "1.0.0"
+id = "artifacts/vehicle-01-dashboard"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25718
+
+[services.development]
+run = "pnpm --filter @workspace/vehicle-01-dashboard run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/vehicle-01-dashboard", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/vehicle-01-dashboard/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25718"
+BASE_PATH = "/"
