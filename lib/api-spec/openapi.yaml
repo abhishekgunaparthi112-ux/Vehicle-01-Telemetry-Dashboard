@@ -50,7 +50,9 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TelemetrySnapshot"
+              oneOf:
+                - $ref: "#/components/schemas/FogNetTelemetryPayload"
+                - $ref: "#/components/schemas/TelemetrySnapshot"
       responses:
         "200":
           description: Telemetry accepted
@@ -188,6 +190,14 @@ components:
           type: string
         roadForm:
           type: string
+        roadData:
+          type: string
+        status:
+          type: string
+        obstacle:
+          type: boolean
+        buzzer:
+          type: boolean
         ultrasonic:
           $ref: "#/components/schemas/UltrasonicTelemetry"
         ir:
@@ -202,7 +212,31 @@ components:
           $ref: "#/components/schemas/LdrTelemetry"
         system:
           $ref: "#/components/schemas/SystemTelemetry"
-      required: [vehicleId, speed, direction, steeringAngle, lane, node, roadForm, ultrasonic, ir, radio, motors, hall, ldr, system]
+      required: [vehicleId, speed, direction, steeringAngle, lane, node, roadForm, roadData, status, obstacle, buzzer, ultrasonic, ir, radio, motors, hall, ldr, system]
+    FogNetTelemetryPayload:
+      type: object
+      properties:
+        vehicle_id:
+          type: string
+        speed:
+          type: number
+        front_distance:
+          type: number
+        left_distance:
+          type: number
+        right_distance:
+          type: number
+        status:
+          type: string
+        obstacle:
+          type: boolean
+        buzzer:
+          type: boolean
+        node:
+          type: string
+        road_data:
+          type: string
+      required: [vehicle_id, speed, front_distance, left_distance, right_distance, status, obstacle, buzzer, node, road_data]
     TelemetryIngestResponse:
       type: object
       properties:

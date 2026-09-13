@@ -32,6 +32,7 @@ type NearbyVehicle = {
 
 const seed: TelemetrySnapshot = {
   vehicleId: 'V01', speed: 12.8, direction: 'FORWARD', steeringAngle: 4.6, lane: 'CENTER', node: 'N-14', roadForm: 'STRAIGHT',
+  roadData: 'STRAIGHT ROAD AHEAD', status: 'MOVING', obstacle: false, buzzer: false,
   ultrasonic: { front: 184, left: 92, right: 116 }, ir: { value: 742, laneDetected: true },
   radio: { txPackets: 1842, rxPackets: 1817, packetLoss: 0.4, latency: 32, connected: true, signal: 86 },
   motors: {
@@ -61,6 +62,8 @@ function syntheticTick(previous: TelemetrySnapshot): TelemetrySnapshot {
   return {
     ...previous, speed: Number(speed.toFixed(1)), steeringAngle: Number(steering.toFixed(1)),
     direction: speed < .4 ? 'STOPPED' : 'FORWARD',
+    status: speed < .4 ? 'STOPPED' : 'MOVING',
+    roadData: Math.abs(steering) > 8 ? (steering > 0 ? 'RIGHT CURVE AHEAD' : 'LEFT CURVE AHEAD') : 'STRAIGHT ROAD AHEAD',
     roadForm: Math.abs(steering) > 8 ? (steering > 0 ? 'RIGHT BEND' : 'LEFT BEND') : 'STRAIGHT',
     lane: Math.abs(steering) > 15 ? 'EDGE ALERT' : 'CENTER',
     node: `N-${String(14 + Math.round((Date.now() / 10000) % 4)).padStart(2, '0')}`,
@@ -187,6 +190,24 @@ function SurroundingVehicles({ vehicles }: { vehicles: NearbyVehicle[] }) {
   </div>;
 }
 
+function TelemetryPacket({ telemetry }: { telemetry: TelemetrySnapshot }) {
+  return <div className="instrument-card rounded-md">
+    <SectionHeader icon={<Radio size={16} />} eyebrow="FOG-NET / ESP32 live packet" title="Vehicle telemetry" action={<StatusPill label={telemetry.status} tone={telemetry.obstacle ? 'red' : 'green'} />} />
+    <div className="grid grid-cols-2 gap-4 p-4 sm:grid-cols-3 xl:grid-cols-10">
+      <Metric label="Vehicle ID" value={telemetry.vehicleId} accent={CYAN} />
+      <Metric label="Speed" value={telemetry.speed} unit="km/h" accent={CYAN} />
+      <Metric label="Front distance" value={telemetry.ultrasonic.front} accent={telemetry.obstacle ? RED : GREEN} />
+      <Metric label="Left distance" value={telemetry.ultrasonic.left} accent={CYAN} />
+      <Metric label="Right distance" value={telemetry.ultrasonic.right} accent={CYAN} />
+      <Metric label="Status" value={telemetry.status} accent={telemetry.status === 'MOVING' ? GREEN : AMBER} />
+      <Metric label="Obstacle" value={telemetry.obstacle ? 'DETECTED' : 'CLEAR'} accent={telemetry.obstacle ? RED : GREEN} />
+      <Metric label="Buzzer" value={telemetry.buzzer ? 'ON' : 'OFF'} accent={telemetry.buzzer ? AMBER : GREEN} />
+      <Metric label="Node" value={telemetry.node} accent={AMBER} />
+      <div className="col-span-2"><p className="label-caps">Road information</p><p className="mt-1 text-[13px] leading-snug text-slate-200">{telemetry.roadData}</p></div>
+    </div>
+  </div>;
+}
+
 function Radar({ telemetry }: { telemetry: TelemetrySnapshot }) {
   const range = (value: number) => `${clamp(100 - value / 2.4, 13, 89)}%`;
   return <div className="instrument-card rounded-md">
@@ -267,7 +288,7 @@ export default function Dashboard() {
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><div className="flex items-center gap-2"><span className="status-dot live pulse-soft" /><span className="font-mono text-[10px] uppercase tracking-[.18em] text-emerald-300">{paused ? 'Telemetry stream paused' : 'Telemetry stream nominal'}</span></div><p className="mt-1 text-[11px] text-slate-500">Control surface / run 24-07B / session <span className="font-mono text-slate-400">8F3A-01C4</span></p></div><div className="flex items-center gap-2 print-hidden"><div className="relative" ref={dropdownRef}><div className="flex h-8 overflow-hidden rounded border border-slate-700 bg-slate-900/70"><button data-testid="button-refresh" onClick={manualRefresh} className="flex items-center gap-2 px-3 font-mono text-[10px] text-slate-300 hover:bg-slate-800"><RefreshCw size={13} className={liveQuery.isFetching ? 'animate-spin' : ''} />Refresh</button><button data-testid="button-refresh-menu" onClick={() => setRefreshMenu((value) => !value)} className="border-l border-slate-700 px-2 text-slate-400 hover:bg-slate-800"><ChevronDown size={13} /></button></div>{refreshMenu && <div className="absolute right-0 top-10 z-30 w-52 rounded border border-slate-600 bg-[#111e2c] p-2 shadow-2xl"><div className="flex items-center justify-between border-b border-slate-700/60 px-2 pb-2"><span className="text-[11px] text-slate-300">Auto-refresh</span><button data-testid="button-auto-refresh" onClick={() => setAutoRefresh((value) => !value)} className={`h-4 w-7 rounded-full p-0.5 ${autoRefresh ? 'bg-cyan-400' : 'bg-slate-700'}`}><span className={`block h-3 w-3 rounded-full bg-slate-950 transition-transform ${autoRefresh ? 'translate-x-3' : ''}`} /></button></div><p className="px-2 pb-1 pt-2 text-[9px] uppercase tracking-widest text-slate-500">Polling interval (minimum 5 min)</p>{[[300000, 'Every 5 minutes'], [900000, 'Every 15 minutes'], [3600000, 'Every hour']].map(([ms, label]) => <button key={ms} data-testid={`button-interval-${ms}`} onClick={() => { setIntervalMs(ms as number); setRefreshMenu(false); }} className="flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-[11px] text-slate-300 hover:bg-slate-800"><span>{label}</span>{intervalMs === ms && <Check size={13} className="text-cyan-300" />}</button>)}</div>}</div><span className="hidden font-mono text-[10px] text-slate-500 sm:inline">Last sync {timeLabel()}</span></div></div>
       {loading ? <div className="space-y-4">{[1, 2, 3].map((row) => <div key={row} className="h-40 animate-pulse rounded-md border border-slate-700/50 bg-slate-900/60" />)}</div> : <div className="space-y-4 rise-in">
         <section className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
-          <div className="instrument-card col-span-2 rounded-md p-4"><p className="label-caps">Vehicle state</p><div className="mt-2 flex items-center gap-2"><span className="status-dot live pulse-soft" /><span className="text-[19px] font-medium tracking-wide text-emerald-200">{telemetry.direction === 'FORWARD' ? 'AUTONOMOUS' : telemetry.direction}</span></div><p className="mt-2 font-mono text-[10px] text-slate-500">CONTROL AUTHORITY / FULL</p></div>
+           <div className="instrument-card col-span-2 rounded-md p-4"><p className="label-caps">Vehicle state / {telemetry.vehicleId}</p><div className="mt-2 flex items-center gap-2"><span className={`status-dot ${telemetry.obstacle ? 'critical' : 'live'} pulse-soft`} /><span className="text-[19px] font-medium tracking-wide text-emerald-200">{telemetry.status}</span></div><p className="mt-2 font-mono text-[10px] text-slate-500">BUZZER / {telemetry.buzzer ? 'ON' : 'OFF'} · CONTROL AUTHORITY / FULL</p></div>
           <div className="instrument-card rounded-md p-4"><Metric label="Speed" value={telemetry.speed.toFixed(1)} unit="km/h" accent={CYAN} /><div className="mt-2 h-1 overflow-hidden rounded bg-slate-800"><div className="h-full rounded bg-cyan-300 transition-all" style={{ width: `${telemetry.speed / 25 * 100}%` }} /></div></div>
           <div className="instrument-card rounded-md p-4"><Metric label="Steering" value={`${telemetry.steeringAngle > 0 ? '+' : ''}${telemetry.steeringAngle.toFixed(1)}`} unit="deg" accent={AMBER} sub={telemetry.roadForm} /></div>
           <div className="instrument-card rounded-md p-4"><Metric label="Front object" value={telemetry.ultrasonic.front} unit="cm" accent={telemetry.ultrasonic.front < 80 ? RED : GREEN} sub={telemetry.ultrasonic.front < 80 ? 'BRAKE ZONE' : 'clear path'} /></div>
@@ -275,6 +296,7 @@ export default function Dashboard() {
           <div className="instrument-card rounded-md p-4"><Metric label="Next node" value={telemetry.node} accent={AMBER} sub="42 m ahead" /></div>
           <div className="instrument-card rounded-md p-4"><Metric label="System health" value={`${onlineCount}/${systemEntries.length}`} unit="online" accent={onlineCount === systemEntries.length ? GREEN : AMBER} sub="subsystems" /></div>
         </section>
+         <TelemetryPacket telemetry={telemetry} />
          <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(340px,.8fr)]"><RoadScene telemetry={telemetry} nearbyVehicles={nearbyVehicles} paused={paused} /><Radar telemetry={telemetry} /></section>
          <SurroundingVehicles vehicles={nearbyVehicles} />
         <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">

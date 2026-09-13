@@ -1,5 +1,8 @@
 import { Router, type IRouter } from "express";
-import { GetTelemetrySnapshotResponse } from "@workspace/api-zod";
+import {
+  GetTelemetrySnapshotResponse,
+  PostTelemetryBody,
+} from "@workspace/api-zod";
 
 const router: IRouter = Router();
 
@@ -11,6 +14,10 @@ const initialTelemetry = GetTelemetrySnapshotResponse.parse({
   lane: "CENTER",
   node: "N03",
   roadForm: "RIGHT_CURVE",
+  roadData: "RIGHT CURVE AHEAD",
+  status: "MOVING",
+  obstacle: false,
+  buzzer: false,
   ultrasonic: {
     front: 42,
     left: 75,
@@ -58,12 +65,71 @@ const initialTelemetry = GetTelemetrySnapshotResponse.parse({
 
 let latestTelemetry = initialTelemetry;
 
+function normalizeFogNetTelemetry(input: Extract<ReturnType<typeof PostTelemetryBody.parse>, { vehicle_id: string }>) {
+  return GetTelemetrySnapshotResponse.parse({
+    vehicleId: input.vehicle_id,
+    speed: input.speed,
+    direction: input.status === "STOPPED" ? "STOPPED" : "FORWARD",
+    steeringAngle: 0,
+    lane: "CENTER",
+    node: input.node,
+    roadForm: input.road_data,
+    roadData: input.road_data,
+    status: input.status,
+    obstacle: input.obstacle,
+    buzzer: input.buzzer,
+    ultrasonic: {
+      front: input.front_distance,
+      left: input.left_distance,
+      right: input.right_distance,
+    },
+    ir: {
+      value: 0,
+      laneDetected: true,
+    },
+    radio: {
+      txPackets: 0,
+      rxPackets: 0,
+      packetLoss: 0,
+      latency: 0,
+      connected: true,
+      signal: 0,
+    },
+    motors: {
+      motorA: { rpm: 0, current: 0, pwm: 0, direction: "STOPPED" },
+      motorB: { rpm: 0, current: 0, pwm: 0, direction: "STOPPED" },
+      motorC: { rpm: 0, current: 0, pwm: 0, direction: "STOPPED" },
+      motorD: { rpm: 0, current: 0, pwm: 0, direction: "STOPPED" },
+    },
+    hall: {
+      rpm: 0,
+      pulses: 0,
+      distance: 0,
+    },
+    ldr: {
+      raw: 0,
+      percentage: 0,
+    },
+    system: {
+      esp32: true,
+      ultrasonic: true,
+      ir: false,
+      radioTx: false,
+      radioRx: false,
+      hall: false,
+      ldr: false,
+      buzzer: input.buzzer,
+      motorDriver: false,
+    },
+  });
+}
+
 router.get("/telemetry/snapshot", (_req, res) => {
   res.json(latestTelemetry);
 });
 
 router.post("/telemetry", (req, res) => {
-  const result = GetTelemetrySnapshotResponse.safeParse(req.body);
+  const result = PostTelemetryBody.safeParse(req.body);
 
   if (!result.success) {
     res.status(400).json({
@@ -73,7 +139,9 @@ router.post("/telemetry", (req, res) => {
     return;
   }
 
-  latestTelemetry = result.data;
+  latestTelemetry = "vehicle_id" in result.data
+    ? normalizeFogNetTelemetry(result.data)
+    : result.data;
   res.json({
     accepted: true,
     vehicleId: latestTelemetry.vehicleId,

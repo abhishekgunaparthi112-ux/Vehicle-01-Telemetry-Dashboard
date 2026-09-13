@@ -20,6 +20,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  FogNetTelemetryPayload,
   HealthStatus,
   TelemetryIngestResponse,
   TelemetrySnapshot,
@@ -221,14 +222,14 @@ export const getPostTelemetryUrl = () => {
  * Accepts a normalized telemetry snapshot from an ESP32 vehicle unit and makes it available to the dashboard.
  * @summary Receive ESP32 vehicle telemetry
  */
-export const postTelemetry = async (telemetrySnapshot: TelemetrySnapshot, options?: Parameters<typeof customFetch>[1]): Promise<TelemetryIngestResponse> => {
+export const postTelemetry = async (fogNetTelemetryPayloadTelemetrySnapshot: FogNetTelemetryPayload | TelemetrySnapshot, options?: Parameters<typeof customFetch>[1]): Promise<TelemetryIngestResponse> => {
 
   return customFetch<TelemetryIngestResponse>(getPostTelemetryUrl(),
   {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(telemetrySnapshot)
+    body: JSON.stringify(fogNetTelemetryPayloadTelemetrySnapshot)
   }
 );}
 
@@ -237,8 +238,8 @@ export const postTelemetry = async (telemetrySnapshot: TelemetrySnapshot, option
 
 
 export const getPostTelemetryMutationOptions = <TError = ErrorType<ValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postTelemetry>>, TError,{data: BodyType<TelemetrySnapshot>}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof postTelemetry>>, TError,{data: BodyType<TelemetrySnapshot>}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postTelemetry>>, TError,{data: BodyType<FogNetTelemetryPayload | TelemetrySnapshot>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postTelemetry>>, TError,{data: BodyType<FogNetTelemetryPayload | TelemetrySnapshot>}, TContext> => {
 
 const mutationKey = ['postTelemetry'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -250,7 +251,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postTelemetry>>, {data: BodyType<TelemetrySnapshot>}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postTelemetry>>, {data: BodyType<FogNetTelemetryPayload | TelemetrySnapshot>}> = (props) => {
           const {data} = props ?? {};
 
           return  postTelemetry(data,requestOptions)
@@ -264,18 +265,18 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type PostTelemetryMutationResult = NonNullable<Awaited<ReturnType<typeof postTelemetry>>>
-    export type PostTelemetryMutationBody = BodyType<TelemetrySnapshot>
+    export type PostTelemetryMutationBody = BodyType<FogNetTelemetryPayload | TelemetrySnapshot>
     export type PostTelemetryMutationError = ErrorType<ValidationError>
 
     /**
  * @summary Receive ESP32 vehicle telemetry
  */
 export const usePostTelemetry = <TError = ErrorType<ValidationError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postTelemetry>>, TError,{data: BodyType<TelemetrySnapshot>}, TContext>, request?: SecondParameter<typeof customFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postTelemetry>>, TError,{data: BodyType<FogNetTelemetryPayload | TelemetrySnapshot>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof postTelemetry>>,
         TError,
-        {data: BodyType<TelemetrySnapshot>},
+        {data: BodyType<FogNetTelemetryPayload | TelemetrySnapshot>},
         TContext
       > => {
       return useMutation(getPostTelemetryMutationOptions(options));

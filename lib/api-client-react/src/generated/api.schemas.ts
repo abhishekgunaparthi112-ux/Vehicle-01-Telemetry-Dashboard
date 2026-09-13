@@ -74,6 +74,10 @@ export interface TelemetrySnapshot {
   lane: string;
   node: string;
   roadForm: string;
+  roadData: string;
+  status: string;
+  obstacle: boolean;
+  buzzer: boolean;
   ultrasonic: UltrasonicTelemetry;
   ir: IrTelemetry;
   radio: RadioTelemetry;
@@ -81,6 +85,19 @@ export interface TelemetrySnapshot {
   hall: HallTelemetry;
   ldr: LdrTelemetry;
   system: SystemTelemetry;
+}
+
+export interface FogNetTelemetryPayload {
+  vehicle_id: string;
+  speed: number;
+  front_distance: number;
+  left_distance: number;
+  right_distance: number;
+  status: string;
+  obstacle: boolean;
+  buzzer: boolean;
+  node: string;
+  road_data: string;
 }
 
 export interface TelemetryIngestResponse {

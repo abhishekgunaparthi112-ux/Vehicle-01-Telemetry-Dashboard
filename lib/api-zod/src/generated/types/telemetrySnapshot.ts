@@ -21,6 +21,10 @@ export interface TelemetrySnapshot {
   lane: string;
   node: string;
   roadForm: string;
+  roadData: string;
+  status: string;
+  obstacle: boolean;
+  buzzer: boolean;
   ultrasonic: UltrasonicTelemetry;
   ir: IrTelemetry;
   radio: RadioTelemetry;

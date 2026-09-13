@@ -29,6 +29,10 @@ export const GetTelemetrySnapshotResponse = zod.object({
   "lane": zod.string(),
   "node": zod.string(),
   "roadForm": zod.string(),
+  "roadData": zod.string(),
+  "status": zod.string(),
+  "obstacle": zod.boolean(),
+  "buzzer": zod.boolean(),
   "ultrasonic": zod.object({
   "front": zod.number(),
   "left": zod.number(),
@@ -99,7 +103,18 @@ export const GetTelemetrySnapshotResponse = zod.object({
  * Accepts a normalized telemetry snapshot from an ESP32 vehicle unit and makes it available to the dashboard.
  * @summary Receive ESP32 vehicle telemetry
  */
-export const PostTelemetryBody = zod.object({
+export const PostTelemetryBody = zod.union([zod.object({
+  "vehicle_id": zod.string(),
+  "speed": zod.number(),
+  "front_distance": zod.number(),
+  "left_distance": zod.number(),
+  "right_distance": zod.number(),
+  "status": zod.string(),
+  "obstacle": zod.boolean(),
+  "buzzer": zod.boolean(),
+  "node": zod.string(),
+  "road_data": zod.string()
+}),zod.object({
   "vehicleId": zod.string(),
   "speed": zod.number(),
   "direction": zod.string(),
@@ -107,6 +122,10 @@ export const PostTelemetryBody = zod.object({
   "lane": zod.string(),
   "node": zod.string(),
   "roadForm": zod.string(),
+  "roadData": zod.string(),
+  "status": zod.string(),
+  "obstacle": zod.boolean(),
+  "buzzer": zod.boolean(),
   "ultrasonic": zod.object({
   "front": zod.number(),
   "left": zod.number(),
@@ -170,7 +189,7 @@ export const PostTelemetryBody = zod.object({
   "buzzer": zod.boolean(),
   "motorDriver": zod.boolean()
 })
-})
+})])
 
 export const PostTelemetryResponse = zod.object({
   "accepted": zod.boolean(),
