@@ -229,7 +229,7 @@ export default function Dashboard() {
   const [chartData, setChartData] = useState<ChartPoint[]>(() => Array.from({ length: 28 }, (_, i) => ({ t: `${i}`, speed: 10 + Math.sin(i / 3) * 2, steering: Math.sin(i / 4) * 8, front: 180 + Math.sin(i / 3) * 20, left: 90 + Math.cos(i / 4) * 8, right: 118 + Math.sin(i / 5) * 10, rpm: 590 + Math.sin(i / 3) * 32, light: 65 + Math.sin(i / 6) * 8, packets: 28 + Math.round(Math.sin(i) * 5) })));
   const dropdownRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
-  const liveQuery = useGetTelemetrySnapshot({ query: { enabled: mode === 'LIVE', queryKey: getGetTelemetrySnapshotQueryKey() } });
+  const liveQuery = useGetTelemetrySnapshot({ query: { enabled: mode === 'LIVE', queryKey: getGetTelemetrySnapshotQueryKey(), refetchInterval: mode === 'LIVE' ? 2000 : false, staleTime: 0 } });
 
   useEffect(() => { document.documentElement.classList.toggle('dark', dark); }, [dark]);
   useEffect(() => { if (mode === 'LIVE' && liveQuery.data) setTelemetry(liveQuery.data); }, [mode, liveQuery.data]);

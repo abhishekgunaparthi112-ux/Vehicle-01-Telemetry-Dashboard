@@ -14,5 +14,8 @@ export * from './motorsTelemetry';
 export * from './motorTelemetry';
 export * from './radioTelemetry';
 export * from './systemTelemetry';
+export * from './telemetryIngestResponse';
 export * from './telemetrySnapshot';
 export * from './ultrasonicTelemetry';
+export * from './validationError';
+export * from './validationErrorDetails';

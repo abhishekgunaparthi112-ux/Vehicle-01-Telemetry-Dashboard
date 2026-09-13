@@ -18,7 +18,7 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
- * Returns the latest normalized telemetry payload for the prototype vehicle.
+ * Returns the latest normalized telemetry payload received from the vehicle.
  * @summary Get a Vehicle 01 telemetry snapshot
  */
 export const GetTelemetrySnapshotResponse = zod.object({
@@ -92,6 +92,90 @@ export const GetTelemetrySnapshotResponse = zod.object({
   "buzzer": zod.boolean(),
   "motorDriver": zod.boolean()
 })
+})
+
+
+/**
+ * Accepts a normalized telemetry snapshot from an ESP32 vehicle unit and makes it available to the dashboard.
+ * @summary Receive ESP32 vehicle telemetry
+ */
+export const PostTelemetryBody = zod.object({
+  "vehicleId": zod.string(),
+  "speed": zod.number(),
+  "direction": zod.string(),
+  "steeringAngle": zod.number(),
+  "lane": zod.string(),
+  "node": zod.string(),
+  "roadForm": zod.string(),
+  "ultrasonic": zod.object({
+  "front": zod.number(),
+  "left": zod.number(),
+  "right": zod.number()
+}),
+  "ir": zod.object({
+  "value": zod.number().int(),
+  "laneDetected": zod.boolean()
+}),
+  "radio": zod.object({
+  "txPackets": zod.number().int(),
+  "rxPackets": zod.number().int(),
+  "packetLoss": zod.number(),
+  "latency": zod.number().int(),
+  "connected": zod.boolean(),
+  "signal": zod.number().int()
+}),
+  "motors": zod.object({
+  "motorA": zod.object({
+  "rpm": zod.number().int(),
+  "current": zod.number(),
+  "pwm": zod.number().int(),
+  "direction": zod.string()
+}),
+  "motorB": zod.object({
+  "rpm": zod.number().int(),
+  "current": zod.number(),
+  "pwm": zod.number().int(),
+  "direction": zod.string()
+}),
+  "motorC": zod.object({
+  "rpm": zod.number().int(),
+  "current": zod.number(),
+  "pwm": zod.number().int(),
+  "direction": zod.string()
+}),
+  "motorD": zod.object({
+  "rpm": zod.number().int(),
+  "current": zod.number(),
+  "pwm": zod.number().int(),
+  "direction": zod.string()
+})
+}),
+  "hall": zod.object({
+  "rpm": zod.number().int(),
+  "pulses": zod.number().int(),
+  "distance": zod.number()
+}),
+  "ldr": zod.object({
+  "raw": zod.number().int(),
+  "percentage": zod.number().int()
+}),
+  "system": zod.object({
+  "esp32": zod.boolean(),
+  "ultrasonic": zod.boolean(),
+  "ir": zod.boolean(),
+  "radioTx": zod.boolean(),
+  "radioRx": zod.boolean(),
+  "hall": zod.boolean(),
+  "ldr": zod.boolean(),
+  "buzzer": zod.boolean(),
+  "motorDriver": zod.boolean()
+})
+})
+
+export const PostTelemetryResponse = zod.object({
+  "accepted": zod.boolean(),
+  "vehicleId": zod.string(),
+  "receivedAt": zod.coerce.date()
 })
 
 

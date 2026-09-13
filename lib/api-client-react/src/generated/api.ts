@@ -6,22 +6,28 @@
  * OpenAPI spec version: 0.1.0
  */
 import {
+  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
   HealthStatus,
-  TelemetrySnapshot
+  TelemetryIngestResponse,
+  TelemetrySnapshot,
+  ValidationError
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
-import type { ErrorType } from '../custom-fetch';
+import type { ErrorType , BodyType } from '../custom-fetch';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -134,7 +140,7 @@ export const getGetTelemetrySnapshotUrl = () => {
 }
 
 /**
- * Returns the latest normalized telemetry payload for the prototype vehicle.
+ * Returns the latest normalized telemetry payload received from the vehicle.
  * @summary Get a Vehicle 01 telemetry snapshot
  */
 export const getTelemetrySnapshot = async ( options?: Parameters<typeof customFetch>[1]): Promise<TelemetrySnapshot> => {
@@ -202,4 +208,76 @@ export function useGetTelemetrySnapshot<TData = Awaited<ReturnType<typeof getTel
 
 
 
+
+export const getPostTelemetryUrl = () => {
+
+
+
+
+  return `/api/telemetry`
+}
+
+/**
+ * Accepts a normalized telemetry snapshot from an ESP32 vehicle unit and makes it available to the dashboard.
+ * @summary Receive ESP32 vehicle telemetry
+ */
+export const postTelemetry = async (telemetrySnapshot: TelemetrySnapshot, options?: Parameters<typeof customFetch>[1]): Promise<TelemetryIngestResponse> => {
+
+  return customFetch<TelemetryIngestResponse>(getPostTelemetryUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(telemetrySnapshot)
+  }
+);}
+
+
+
+
+
+export const getPostTelemetryMutationOptions = <TError = ErrorType<ValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postTelemetry>>, TError,{data: BodyType<TelemetrySnapshot>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postTelemetry>>, TError,{data: BodyType<TelemetrySnapshot>}, TContext> => {
+
+const mutationKey = ['postTelemetry'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postTelemetry>>, {data: BodyType<TelemetrySnapshot>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postTelemetry(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostTelemetryMutationResult = NonNullable<Awaited<ReturnType<typeof postTelemetry>>>
+    export type PostTelemetryMutationBody = BodyType<TelemetrySnapshot>
+    export type PostTelemetryMutationError = ErrorType<ValidationError>
+
+    /**
+ * @summary Receive ESP32 vehicle telemetry
+ */
+export const usePostTelemetry = <TError = ErrorType<ValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postTelemetry>>, TError,{data: BodyType<TelemetrySnapshot>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postTelemetry>>,
+        TError,
+        {data: BodyType<TelemetrySnapshot>},
+        TContext
+      > => {
+      return useMutation(getPostTelemetryMutationOptions(options));
+    }
 

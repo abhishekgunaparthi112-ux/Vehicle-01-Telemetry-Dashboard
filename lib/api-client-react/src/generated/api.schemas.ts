@@ -83,3 +83,16 @@ export interface TelemetrySnapshot {
   system: SystemTelemetry;
 }
 
+export interface TelemetryIngestResponse {
+  accepted: boolean;
+  vehicleId: string;
+  receivedAt: string;
+}
+
+export type ValidationErrorDetails = { [key: string]: unknown };
+
+export interface ValidationError {
+  error: string;
+  details?: ValidationErrorDetails;
+}
+

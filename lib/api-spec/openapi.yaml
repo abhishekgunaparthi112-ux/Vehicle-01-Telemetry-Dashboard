@@ -31,7 +31,7 @@ paths:
       operationId: getTelemetrySnapshot
       tags: [telemetry]
       summary: Get a Vehicle 01 telemetry snapshot
-      description: Returns the latest normalized telemetry payload for the prototype vehicle.
+      description: Returns the latest normalized telemetry payload received from the vehicle.
       responses:
         "200":
           description: Current telemetry snapshot
@@ -39,6 +39,31 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TelemetrySnapshot"
+  /telemetry:
+    post:
+      operationId: postTelemetry
+      tags: [telemetry]
+      summary: Receive ESP32 vehicle telemetry
+      description: Accepts a normalized telemetry snapshot from an ESP32 vehicle unit and makes it available to the dashboard.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TelemetrySnapshot"
+      responses:
+        "200":
+          description: Telemetry accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TelemetryIngestResponse"
+        "400":
+          description: Invalid telemetry payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
 components:
   schemas:
     HealthStatus:
@@ -178,4 +203,24 @@ components:
         system:
           $ref: "#/components/schemas/SystemTelemetry"
       required: [vehicleId, speed, direction, steeringAngle, lane, node, roadForm, ultrasonic, ir, radio, motors, hall, ldr, system]
+    TelemetryIngestResponse:
+      type: object
+      properties:
+        accepted:
+          type: boolean
+        vehicleId:
+          type: string
+        receivedAt:
+          type: string
+          format: date-time
+      required: [accepted, vehicleId, receivedAt]
+    ValidationError:
+      type: object
+      properties:
+        error:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+      required: [error]
 

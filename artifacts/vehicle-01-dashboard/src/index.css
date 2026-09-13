@@ -72,15 +72,15 @@
 }
 
 .dark {
-  --background: 220 42% 7%;
-  --foreground: 198 25% 91%;
+  --background: 205 38% 91%;
+  --foreground: 210 28% 17%;
   --card: 220 35% 10%;
   --card-foreground: 198 25% 91%;
 }
 
 @layer base {
   * { @apply border-border; }
-  html { background: #09111d; }
+  html { background: #dcecf2; }
   body { @apply font-sans antialiased bg-background text-foreground; margin: 0; }
   button, a { -webkit-tap-highlight-color: transparent; }
 }
@@ -97,7 +97,7 @@
   }
 }
 
-.dashboard-shell { min-height: 100dvh; background: #0e1d2c; }
+.dashboard-shell { min-height: 100dvh; background: #dcecf2; }
 .instrument-card {
   background: linear-gradient(145deg, rgba(32, 55, 72, .97), rgba(21, 39, 56, .97));
   border: 1px solid rgba(112, 164, 180, .34);
