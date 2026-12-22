@@ -274,7 +274,7 @@ export default function Dashboard() {
   const toggleExpanded = (key: string) => setExpanded((current) => ({ ...current, [key]: !current[key] }));
    const manualRefresh = () => { if (mode === 'LIVE') liveQuery.refetch(); else { setTelemetry((current) => syntheticTick(current)); setNearbyVehicles((current) => syntheticNearbyTick(current)); } };
   const chartExport = (title: string) => downloadCsv(title, chartData);
-  const systemEntries = useMemo(() => Object.entries(telemetry.system), [telemetry.system]);
+  const systemEntries = useMemo(() => Object.entries(telemetry.system ?? {}), [telemetry.system]);
   const onlineCount = systemEntries.filter(([, value]) => value).length;
 
   return <main className="dashboard-shell scanline text-slate-200">
